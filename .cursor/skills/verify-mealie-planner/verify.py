@@ -537,6 +537,7 @@ class Session:
             "LANG": "C.UTF-8",
             "PYTHONUNBUFFERED": "1",
             "PYTHONDONTWRITEBYTECODE": "1",
+            "LLM_PROVIDER": "openai",
             "OPENAI_API_KEY": self.openai_token,
             "OPENAI_BASE_URL": openai_url,
             "OPENAI_MODEL": "verify-model",

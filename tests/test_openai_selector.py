@@ -73,3 +73,8 @@ def test_openai_selector_default_client_ignores_ambient_proxy_env(monkeypatch) -
     selector = OpenAISelector(api_key="sk-test", model="test-model")
 
     assert selector.client._client._trust_env is False
+
+
+def test_openai_selector_requires_an_api_key() -> None:
+    with pytest.raises(RuntimeError, match="an API key is required"):
+        OpenAISelector(model="test-model")

@@ -5,14 +5,14 @@ Mealie Planner is a small FastAPI service with four boundaries:
 1. Mealie API reads recipe metadata and writes accepted dinner plans.
 2. Home Assistant provides weather context and mobile notification action events.
 3. `homelab-functions` sends Joe and Jess phone notifications.
-4. OpenAI chooses the plan from compact candidate recipe metadata.
+4. The configured model provider chooses the plan from compact candidate recipe metadata. The default provider is xAI Grok. `LLM_PROVIDER=openai` keeps OpenAI.
 
 ```mermaid
 flowchart LR
   API["FastAPI service"] --> Store["SQLite draft store"]
   API --> Mealie["Mealie API"]
-  API --> Selector["OpenAI selector"]
-  Selector --> OpenAI["OpenAI Responses API"]
+  API --> Selector["Model selector"]
+  Selector --> Model["xAI Grok or OpenAI Responses API"]
   API --> Notify["homelab-functions notify_joe / notify_jess"]
   HA["Home Assistant WebSocket"] --> API
   HA --> Weather["Weather forecast"]
@@ -21,10 +21,10 @@ flowchart LR
 The core planning logic is intentionally isolated under `mealie_planner/selection/`:
 
 - `rules.py` handles deterministic date selection and recipe prefiltering.
-- `openai_selector.py` owns the prompt, compact payload, Responses API call, and structured-output schema.
+- `openai_selector.py` owns the prompt, compact payload, Responses API call, and structured-output schema. The client base URL and key come from `LLM_PROVIDER`.
 - `schema.py` validates accepted model output against candidate recipe ids and requested dates.
 
-The OpenAI request excludes full recipe instructions and full ingredient lists by default. It sends recipe id, slug, title, categories, tags, tools, servings, and a small ingredient-anchor list.
+The model request excludes full recipe instructions and full ingredient lists by default. It sends recipe id, slug, title, categories, tags, tools, servings, and a small ingredient-anchor list.
 
 Notification buttons are not handled by `homelab-functions`; the app listens directly to Home Assistant `mobile_app_notification_action` events and routes stage-aware Accept, Regenerate, Dismiss, and typed replies.
 

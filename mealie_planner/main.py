@@ -25,7 +25,11 @@ def build_service() -> PlannerService:
         recipe_source=MealieClient(
             base_url=config.mealie_base_url, api_token=config.mealie_api_token
         ),
-        selector=OpenAISelector(api_key=config.openai_api_key, model=config.openai_model),
+        selector=OpenAISelector(
+            api_key=config.llm_api_key,
+            model=config.llm_model,
+            base_url=config.llm_base_url,
+        ),
         weather=HomeAssistantWeatherProvider(
             location=config.household_location,
             entity_id=config.ha_weather_entity_id,

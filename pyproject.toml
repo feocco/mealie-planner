@@ -1,11 +1,11 @@
 [project]
 name = "mealie-planner"
 version = "0.1.0"
-description = "OpenAI-assisted dinner planner for Mealie."
+description = "Dinner planner for Mealie. Plan generation defaults to xAI Grok."
 requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.115.0",
-  "homelab-functions @ https://github.com/feocco/homelab-functions/archive/refs/heads/main.zip",
+  "homelab-functions @ https://github.com/feocco/homelab-functions/archive/13efe00e37d3b4e3c8a238304813eaeb528e00e3.zip",
   "httpx>=0.27.0",
   "openai>=1.99.0",
   "pydantic>=2.8.0",

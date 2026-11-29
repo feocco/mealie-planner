@@ -1,9 +1,8 @@
 from datetime import date
 
 import pytest
-
-from mealie_planner.service import PlannerService, SuggestRequest
 from mealie_planner.selection.schema import MealPlanDraft, PlanMeal, RecipeCandidate, WeatherContext
+from mealie_planner.service import PlannerService, SuggestRequest
 
 
 class FakeRecipeSource:
@@ -95,13 +94,17 @@ class FakeRecipeSource:
         return self.existing
 
     async def create_dinner_plan(self, *, meal_date, recipe_id, title, text):
-        entry = {"id": f"entry-{len(self.created) + 1}", "date": meal_date.isoformat(), "recipe_id": recipe_id, "text": text}
+        entry = {
+            "id": f"entry-{len(self.created) + 1}",
+            "date": meal_date.isoformat(),
+            "recipe_id": recipe_id,
+            "text": text,
+        }
         self.created.append(entry)
         return entry
 
     async def delete_mealplan(self, entry_id):
         self.deleted.append(entry_id)
-        return None
 
     async def get_recipe_detail(self, recipe_id):
         self.detail_calls.append(recipe_id)
@@ -115,7 +118,12 @@ class FakeSelector:
     async def select(self, planner_input):
         self.calls.append(planner_input)
         meals = [
-            PlanMeal(date=day, recipe_id=planner_input.candidates[index].id, title=planner_input.candidates[index].title, rationale="Good fit.")
+            PlanMeal(
+                date=day,
+                recipe_id=planner_input.candidates[index].id,
+                title=planner_input.candidates[index].title,
+                rationale="Good fit.",
+            )
             for index, day in enumerate(planner_input.target_dates)
         ]
         return MealPlanDraft(
@@ -311,7 +319,9 @@ async def test_accepted_plan_ingredients_include_grouped_and_consolidated_views(
 
 
 @pytest.mark.asyncio
-async def test_draft_plan_ingredients_are_rejected_without_fetching_recipe_details(tmp_path) -> None:
+async def test_draft_plan_ingredients_are_rejected_without_fetching_recipe_details(
+    tmp_path,
+) -> None:
     recipe_source = FakeRecipeSource()
     service = PlannerService.for_testing(
         data_dir=tmp_path,
@@ -329,7 +339,9 @@ async def test_draft_plan_ingredients_are_rejected_without_fetching_recipe_detai
 
 
 @pytest.mark.asyncio
-async def test_consolidation_keeps_mismatched_units_and_unstructured_rows_separate(tmp_path) -> None:
+async def test_consolidation_keeps_mismatched_units_and_unstructured_rows_separate(
+    tmp_path,
+) -> None:
     recipe_source = FakeRecipeSource()
     recipe_source.details["r2"]["recipeIngredient"][0]["unit"] = {"id": "u4", "name": "package"}
     service = PlannerService.for_testing(
@@ -346,4 +358,7 @@ async def test_consolidation_keeps_mismatched_units_and_unstructured_rows_separa
 
     tofu_rows = [item for item in result["consolidated"] if item["food_name"] == "tofu"]
     assert [item["unit_name"] for item in tofu_rows] == ["block", "package"]
-    assert any(item["display"] == "salt to taste" and item["quantity"] is None for item in result["consolidated"])
+    assert any(
+        item["display"] == "salt to taste" and item["quantity"] is None
+        for item in result["consolidated"]
+    )

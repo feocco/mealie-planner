@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from datetime import date, timedelta
 import re
-from typing import Any, Iterable
+from collections.abc import Iterable
+from datetime import date, timedelta
+from typing import Any
 
 from mealie_planner.selection.schema import RecipeCandidate, WeatherContext
-
 
 QUICK_TAGS = {"30 Minutes", "45 Minutes", "Fresh", "Outdoor Friendly", "Summer"}
 COZY_TAGS = {"Cozy", "Soup / Stew", "Casserole / Bake", "60 Minutes", "Time Intensive"}
@@ -38,13 +38,22 @@ def prefilter_recipes(
     max_candidates: int = 40,
 ) -> list[RecipeCandidate]:
     guidance_terms = set(re.findall(r"[a-z0-9]+", guidance.lower()))
-    hot_week = any((day.get("high_f") or day.get("temperature") or 0) >= 78 for day in weather.daily)
+    hot_week = any(
+        (day.get("high_f") or day.get("temperature") or 0) >= 78 for day in weather.daily
+    )
 
     scored: list[tuple[int, str, RecipeCandidate]] = []
     for item in recipes:
         score = 0
         haystack = " ".join(
-            [item.slug, item.title, *item.categories, *item.tags, *item.tools, *item.ingredient_anchors]
+            [
+                item.slug,
+                item.title,
+                *item.categories,
+                *item.tags,
+                *item.tools,
+                *item.ingredient_anchors,
+            ]
         ).lower()
         if "dinner" in {category.lower() for category in item.categories}:
             score += 20
@@ -78,4 +87,3 @@ def build_compact_context(candidates: Iterable[RecipeCandidate]) -> list[dict[st
         }
         for item in candidates
     ]
-

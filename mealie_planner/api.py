@@ -14,7 +14,9 @@ def create_app(service: PlannerService, *, start_action_listener: bool = False) 
     async def lifespan(app: FastAPI):
         listener_task: asyncio.Task | None = None
         if start_action_listener:
-            listener_task = asyncio.create_task(run_action_listener(service), name="mealie-planner-ha-actions")
+            listener_task = asyncio.create_task(
+                run_action_listener(service), name="mealie-planner-ha-actions"
+            )
         try:
             yield
         finally:

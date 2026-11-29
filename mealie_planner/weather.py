@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-from datetime import date
 import logging
-from typing import Any, Callable
+from collections.abc import Callable
+from datetime import date
+from typing import Any
 
 from homelab import HomeAssistantWebSocketClient
 
@@ -28,14 +29,16 @@ class HomeAssistantWeatherProvider:
             async with self.ha_factory() as ha:
                 entity_id = self.entity_id or await self._discover_entity(ha)
                 if entity_id is None:
-                    return WeatherContext(location=self.location, weather_unavailable=True, daily=[])
+                    return WeatherContext(
+                        location=self.location, weather_unavailable=True, daily=[]
+                    )
                 forecast = await self._daily_forecast(ha, entity_id)
                 return WeatherContext(
                     location=self.location,
                     weather_unavailable=False,
                     daily=forecast[:day_count],
                 )
-        except Exception as exc:  # noqa: BLE001 - weather is advisory, not plan-blocking.
+        except Exception as exc:
             LOGGER.warning("Home Assistant weather unavailable: %s", exc)
             return WeatherContext(location=self.location, weather_unavailable=True, daily=[])
 
@@ -75,4 +78,3 @@ def normalize_forecast_day(day: dict[str, Any]) -> dict[str, Any]:
         "high_f": temperature,
         "low_f": day.get("templow"),
     }
-

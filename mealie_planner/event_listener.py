@@ -22,7 +22,6 @@ async def run_action_listener(planner: Any, *, reconnect_seconds: float = 10) ->
                 await ha.wait_closed()
         except asyncio.CancelledError:
             raise
-        except Exception as exc:  # noqa: BLE001 - reconnect long-lived listener after HA outages.
+        except Exception as exc:
             LOGGER.warning("Mealie planner action listener disconnected: %s", exc)
             await asyncio.sleep(reconnect_seconds)
-

@@ -51,7 +51,7 @@ class MealPlanDraft(BaseModel):
     expected_dates: set[date] = Field(default_factory=set)
 
     @model_validator(mode="after")
-    def validate_plan(self) -> "MealPlanDraft":
+    def validate_plan(self) -> MealPlanDraft:
         dates = [meal.date for meal in self.meals]
         if len(dates) != len(set(dates)):
             raise ValueError("meal plan has duplicate dates")

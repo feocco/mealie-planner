@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""Drive the mealie-planner process against loopback fakes.
-
-The fakes stand in for Mealie, the OpenAI Responses API, and the
-homelab-functions notify routes. The planner process is the real
-``mealie_planner.main:app`` module from this checkout.
-"""
 
 from __future__ import annotations
 

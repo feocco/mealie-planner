@@ -39,12 +39,8 @@ asyncio_mode = "auto"
 target-version = "py312"
 line-length = 100
 src = ["mealie_planner", "tests", ".cursor/skills/verify-mealie-planner"]
-# No open pull request edits this repo, so ruff and pyright cover the whole tree.
 
 [tool.ruff.lint]
-# Ruff 0.17's default selection. BLE001 stays off because the weather lookup
-# and the Home Assistant action listener catch Exception so one outage stays
-# off the plan path.
 ignore = ["BLE001"]
 
 [tool.pyright]

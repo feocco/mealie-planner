@@ -58,6 +58,34 @@ async def test_action_handler_routes_stage_aware_accept_regenerate_dismiss_and_r
     assert planner.dismissed == ["p3"]
 
 
+@pytest.mark.asyncio
+async def test_action_handler_routes_pre_handoff_actions_to_joe() -> None:
+    planner = FakePlanner()
+    handler = ActionHandler(planner)
+
+    await handler.handle_event(
+        {
+            "event_type": "mobile_app_notification_action",
+            "data": {"action": "MEALIE_PLANNER_ACCEPT::legacy"},
+        }
+    )
+    await handler.handle_event(
+        {
+            "event_type": "mobile_app_notification_action",
+            "data": {"action": "MEALIE_PLANNER_REGENERATE::legacy"},
+        }
+    )
+    await handler.handle_event(
+        {
+            "event_type": "mobile_app_notification_action",
+            "data": {"action": "MEALIE_PLANNER_REPLY::legacy", "reply_text": "more tofu"},
+        }
+    )
+
+    assert planner.accepted == [("legacy", "joe")]
+    assert planner.regenerated == [("legacy", None, "joe"), ("legacy", "more tofu", "joe")]
+
+
 class BrokenHA:
     async def __aenter__(self):
         raise RuntimeError("HA is down")

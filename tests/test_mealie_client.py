@@ -69,6 +69,7 @@ def test_mealie_client_ignores_ambient_proxy_environment() -> None:
 
     http = client._client()
 
+    assert isinstance(http, httpx.AsyncClient)
     assert http.trust_env is False
 
 

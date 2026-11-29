@@ -87,9 +87,9 @@ class MealieClient:
             response = await http.delete(f"/api/households/mealplans/{entry_id}")
             response.raise_for_status()
 
-    def _client(self) -> httpx.AsyncClient:
+    def _client(self) -> httpx.AsyncClient | _BorrowedClient:
         if self.http is not None:
-            return _BorrowedClient(self.http, self.api_token)  # type: ignore[return-value]
+            return _BorrowedClient(self.http, self.api_token)
         return httpx.AsyncClient(
             base_url=self.base_url,
             headers={"Authorization": f"Bearer {self.api_token}", "Accept": "application/json"},

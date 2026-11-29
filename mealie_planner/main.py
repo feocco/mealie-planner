@@ -22,7 +22,9 @@ def build_service() -> PlannerService:
     config.data_dir.mkdir(parents=True, exist_ok=True)
     return PlannerService(
         store=PlannerStore(config.data_dir / "planner.sqlite3"),
-        recipe_source=MealieClient(base_url=config.mealie_base_url, api_token=config.mealie_api_token),
+        recipe_source=MealieClient(
+            base_url=config.mealie_base_url, api_token=config.mealie_api_token
+        ),
         selector=OpenAISelector(api_key=config.openai_api_key, model=config.openai_model),
         weather=HomeAssistantWeatherProvider(
             location=config.household_location,

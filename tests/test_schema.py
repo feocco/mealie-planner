@@ -1,9 +1,8 @@
 from datetime import date
 
 import pytest
-from pydantic import ValidationError
-
 from mealie_planner.selection.schema import MealPlanDraft, PlanMeal
+from pydantic import ValidationError
 
 
 def meal(day: int, recipe_id: str = "r1") -> PlanMeal:
@@ -46,4 +45,3 @@ def test_plan_validation_rejects_missing_dinners() -> None:
             candidate_ids={"r1"},
             expected_dates={date(2026, 5, 25), date(2026, 5, 26)},
         )
-

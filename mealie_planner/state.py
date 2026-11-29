@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import json
-from pathlib import Path
 import sqlite3
+from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 
@@ -56,14 +56,21 @@ class PlannerStore:
         parent_plan_id: str | None = None,
         status: str = "draft_for_joe",
     ) -> None:
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
         with self._connect() as db:
             db.execute(
                 """
                 insert into plans (plan_id, parent_plan_id, status, request_json, draft_json, created_at)
                 values (?, ?, ?, ?, ?, ?)
                 """,
-                (plan_id, parent_plan_id, status, json.dumps(request, default=str), json.dumps(draft, default=str), now),
+                (
+                    plan_id,
+                    parent_plan_id,
+                    status,
+                    json.dumps(request, default=str),
+                    json.dumps(draft, default=str),
+                    now,
+                ),
             )
 
     def get_plan(self, plan_id: str) -> dict[str, Any]:
@@ -97,19 +104,23 @@ class PlannerStore:
         with self._connect() as db:
             db.execute(
                 "insert into feedback (plan_id, text, created_at) values (?, ?, ?)",
-                (plan_id, text, datetime.now(timezone.utc).isoformat()),
+                (plan_id, text, datetime.now(UTC).isoformat()),
             )
 
     def list_feedback(self, plan_id: str) -> list[str]:
         with self._connect() as db:
-            rows = db.execute("select text from feedback where plan_id = ? order by id", (plan_id,)).fetchall()
+            rows = db.execute(
+                "select text from feedback where plan_id = ? order by id", (plan_id,)
+            ).fetchall()
         return [str(row["text"]) for row in rows]
 
-    def mark_accepted(self, plan_id: str, entries: list[dict[str, str]], *, status: str = "accepted") -> None:
+    def mark_accepted(
+        self, plan_id: str, entries: list[dict[str, str]], *, status: str = "accepted"
+    ) -> None:
         with self._connect() as db:
             db.execute(
                 "update plans set status = ?, accepted_at = ? where plan_id = ?",
-                (status, datetime.now(timezone.utc).isoformat(), plan_id),
+                (status, datetime.now(UTC).isoformat(), plan_id),
             )
             for entry in entries:
                 db.execute(
@@ -123,7 +134,9 @@ class PlannerStore:
 
     def list_created_entries(self, plan_id: str) -> list[str]:
         with self._connect() as db:
-            rows = db.execute("select entry_id from mealie_entries where plan_id = ?", (plan_id,)).fetchall()
+            rows = db.execute(
+                "select entry_id from mealie_entries where plan_id = ?", (plan_id,)
+            ).fetchall()
         return [str(row["entry_id"]) for row in rows]
 
     def list_created_entries_for_family(self, plan_id: str) -> list[str]:
@@ -144,7 +157,9 @@ class PlannerStore:
         with self._connect() as db:
             while current:
                 family.append(current)
-                row = db.execute("select parent_plan_id from plans where plan_id = ?", (current,)).fetchone()
+                row = db.execute(
+                    "select parent_plan_id from plans where plan_id = ?", (current,)
+                ).fetchone()
                 if row is None:
                     break
                 current = row["parent_plan_id"]

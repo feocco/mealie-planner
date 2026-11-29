@@ -28,9 +28,19 @@ class MealieClient:
                 response = await http.get("/api/recipes", params={"page": page, "perPage": 100})
                 response.raise_for_status()
                 payload = response.json()
-                page_items = payload.get("items", payload if isinstance(payload, list) else [])
+                if isinstance(payload, dict):
+                    raw_items = payload.get("items", [])
+                    page_items = raw_items if isinstance(raw_items, list) else []
+                    total_pages = int(
+                        payload.get("total_pages") or payload.get("totalPages") or page
+                    )
+                elif isinstance(payload, list):
+                    page_items = payload
+                    total_pages = page
+                else:
+                    page_items = []
+                    total_pages = page
                 items.extend(page_items)
-                total_pages = int(payload.get("total_pages") or payload.get("totalPages") or page)
                 if page >= total_pages:
                     break
                 page += 1
@@ -44,7 +54,12 @@ class MealieClient:
             )
             response.raise_for_status()
             payload = response.json()
-            return payload.get("items", payload if isinstance(payload, list) else [])
+            if isinstance(payload, dict):
+                raw_items = payload.get("items", [])
+                return raw_items if isinstance(raw_items, list) else []
+            if isinstance(payload, list):
+                return payload
+            return []
 
     async def get_recipe_detail(self, recipe_id: str) -> dict[str, Any]:
         async with self._client() as http:
@@ -52,7 +67,9 @@ class MealieClient:
             response.raise_for_status()
             return response.json()
 
-    async def create_dinner_plan(self, *, meal_date: date, recipe_id: str, title: str, text: str) -> dict[str, Any]:
+    async def create_dinner_plan(
+        self, *, meal_date: date, recipe_id: str, title: str, text: str
+    ) -> dict[str, Any]:
         payload = {
             "date": meal_date.isoformat(),
             "entryType": "dinner",
@@ -70,9 +87,9 @@ class MealieClient:
             response = await http.delete(f"/api/households/mealplans/{entry_id}")
             response.raise_for_status()
 
-    def _client(self) -> httpx.AsyncClient:
+    def _client(self) -> httpx.AsyncClient | _BorrowedClient:
         if self.http is not None:
-            return _BorrowedClient(self.http, self.api_token)  # type: ignore[return-value]
+            return _BorrowedClient(self.http, self.api_token)
         return httpx.AsyncClient(
             base_url=self.base_url,
             headers={"Authorization": f"Bearer {self.api_token}", "Accept": "application/json"},
@@ -87,7 +104,9 @@ class _BorrowedClient:
         self.api_token = api_token
 
     async def __aenter__(self) -> httpx.AsyncClient:
-        self.client.headers.update({"Authorization": f"Bearer {self.api_token}", "Accept": "application/json"})
+        self.client.headers.update(
+            {"Authorization": f"Bearer {self.api_token}", "Accept": "application/json"}
+        )
         return self.client
 
     async def __aexit__(self, exc_type: object, exc: object, tb: object) -> None:

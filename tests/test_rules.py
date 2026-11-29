@@ -1,6 +1,10 @@
 from datetime import date
 
-from mealie_planner.selection.rules import build_compact_context, choose_plan_dates, prefilter_recipes
+from mealie_planner.selection.rules import (
+    build_compact_context,
+    choose_plan_dates,
+    prefilter_recipes,
+)
 from mealie_planner.selection.schema import RecipeCandidate, WeatherContext
 
 
@@ -79,4 +83,3 @@ def test_compact_context_excludes_full_ingredient_and_instruction_text() -> None
     assert "ingredients" not in context[0]
     assert "instructions" not in context[0]
     assert context[0]["ingredient_anchors"] == ["tofu", "rice"]
-

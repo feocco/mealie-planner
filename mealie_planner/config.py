@@ -19,7 +19,7 @@ class AppConfig:
     ha_weather_entity_id: str | None
 
     @classmethod
-    def from_env(cls) -> "AppConfig":
+    def from_env(cls) -> AppConfig:
         load_dotenv(".env.local")
         load_dotenv()
         return cls(

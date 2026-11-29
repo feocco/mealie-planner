@@ -1,8 +1,7 @@
-from datetime import date
 import json
+from datetime import date
 
 import pytest
-
 from mealie_planner.selection.openai_selector import OpenAISelector
 from mealie_planner.selection.schema import PlannerInput, RecipeCandidate, WeatherContext
 

@@ -2,7 +2,6 @@ from datetime import date
 
 import httpx
 import pytest
-
 from mealie_planner.mealie_client import MealieClient
 
 
@@ -59,7 +58,10 @@ async def test_mealie_client_creates_dinner_plan_entry() -> None:
 
     assert result["id"] == "entry-1"
     assert requests[0].url.path == "/api/households/mealplans"
-    assert requests[0].read() == b'{"date":"2026-05-25","entryType":"dinner","title":"Tofu Tikka Masala","text":"Generated","recipeId":"r1"}'
+    assert (
+        requests[0].read()
+        == b'{"date":"2026-05-25","entryType":"dinner","title":"Tofu Tikka Masala","text":"Generated","recipeId":"r1"}'
+    )
 
 
 def test_mealie_client_ignores_ambient_proxy_environment() -> None:
@@ -67,6 +69,7 @@ def test_mealie_client_ignores_ambient_proxy_environment() -> None:
 
     http = client._client()
 
+    assert isinstance(http, httpx.AsyncClient)
     assert http.trust_env is False
 
 

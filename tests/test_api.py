@@ -1,7 +1,6 @@
 from datetime import date
 
 from fastapi.testclient import TestClient
-
 from mealie_planner.api import create_app
 from mealie_planner.service import PlannerService
 from tests.test_service import FakeNotifier, FakeRecipeSource, FakeSelector, FakeWeather

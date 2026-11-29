@@ -3,12 +3,11 @@ from __future__ import annotations
 import json
 from typing import Any
 
-import httpx
+import httpx2
 from openai import AsyncOpenAI
 
 from mealie_planner.selection.rules import build_compact_context
 from mealie_planner.selection.schema import MealPlanDraft, PlannerInput
-
 
 PLAN_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -40,8 +39,12 @@ Prefer practical weeknight cooking, weather fit, user guidance, and useful varie
 
 
 class OpenAISelector:
-    def __init__(self, *, api_key: str | None = None, model: str, client: Any | None = None) -> None:
-        self.client = client or AsyncOpenAI(api_key=api_key, http_client=httpx.AsyncClient(trust_env=False))
+    def __init__(
+        self, *, api_key: str | None = None, model: str, client: Any | None = None
+    ) -> None:
+        self.client = client or AsyncOpenAI(
+            api_key=api_key, http_client=httpx2.AsyncClient(trust_env=False)
+        )
         self.model = model
 
     async def select(self, planner_input: PlannerInput) -> MealPlanDraft:
@@ -49,7 +52,10 @@ class OpenAISelector:
             model=self.model,
             input=[
                 {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": json.dumps(build_prompt_payload(planner_input), default=str)},
+                {
+                    "role": "user",
+                    "content": json.dumps(build_prompt_payload(planner_input), default=str),
+                },
             ],
             text={
                 "format": {

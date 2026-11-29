@@ -1,7 +1,6 @@
 from datetime import date
 
 import pytest
-
 from mealie_planner.notifier import PhoneNotifier
 from mealie_planner.selection.schema import MealPlanDraft, PlanMeal
 
@@ -38,9 +37,15 @@ async def test_phone_notification_uses_three_supported_buttons(monkeypatch) -> N
     await PhoneNotifier(mealie_public_url="https://mealie.feocco.com").send_plan(draft)
 
     assert sent[0][0] == "joe"
-    assert [button["title"] for button in sent[0][2]["buttons"]] == ["Accept", "Regenerate", "Reply"]
+    assert [button["title"] for button in sent[0][2]["buttons"]] == [
+        "Accept",
+        "Regenerate",
+        "Reply",
+    ]
 
-    await PhoneNotifier(mealie_public_url="https://mealie.feocco.com").send_plan(draft, recipient="jess")
+    await PhoneNotifier(mealie_public_url="https://mealie.feocco.com").send_plan(
+        draft, recipient="jess"
+    )
 
     assert sent[1][0] == "jess"
     assert sent[1][1][0] == "Dinner plan from Joe"
@@ -60,7 +65,9 @@ async def test_phone_notifier_tells_joe_when_jess_accepts(monkeypatch) -> None:
     draft = MealPlanDraft(
         plan_id="plan-1",
         meals=[
-            PlanMeal(date=date(2026, 5, 25), recipe_id="r1", title="Tofu Tikka Masala", rationale="Fits.")
+            PlanMeal(
+                date=date(2026, 5, 25), recipe_id="r1", title="Tofu Tikka Masala", rationale="Fits."
+            )
         ],
         rationale="Good week.",
         candidate_ids={"r1"},

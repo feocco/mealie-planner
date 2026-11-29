@@ -40,11 +40,24 @@ Prefer practical weeknight cooking, weather fit, user guidance, and useful varie
 
 class OpenAISelector:
     def __init__(
-        self, *, api_key: str | None = None, model: str, client: Any | None = None
+        self,
+        *,
+        api_key: str | None = None,
+        model: str,
+        base_url: str | None = None,
+        client: Any | None = None,
     ) -> None:
-        self.client = client or AsyncOpenAI(
-            api_key=api_key, http_client=httpx2.AsyncClient(trust_env=False)
-        )
+        if client is None:
+            if not api_key:
+                raise RuntimeError("an API key is required")
+            kwargs: dict[str, Any] = {
+                "api_key": api_key,
+                "http_client": httpx2.AsyncClient(trust_env=False),
+            }
+            if base_url is not None:
+                kwargs["base_url"] = base_url
+            client = AsyncOpenAI(**kwargs)
+        self.client = client
         self.model = model
 
     async def select(self, planner_input: PlannerInput) -> MealPlanDraft:

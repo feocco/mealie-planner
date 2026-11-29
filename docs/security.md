@@ -4,7 +4,7 @@ This service is internal-only in V1. It should not receive a public Cloudflare h
 
 Trust boundaries:
 
-- OpenAI receives compact recipe metadata and planning guidance, not full recipe bodies by default.
+- The configured model provider receives compact recipe metadata and planning guidance, not full recipe bodies by default. That provider is xAI Grok unless `LLM_PROVIDER=openai`.
 - Mealie API token can read recipes and create/delete meal planner entries. Keep it secret.
 - Home Assistant token can read states and subscribe to mobile app action events. Keep it secret.
 - `homelab-functions` token can send phone notifications. Keep it secret.

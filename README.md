@@ -1,6 +1,6 @@
 # Mealie Planner
 
-OpenAI-assisted dinner planner for Joe's Mealie instance. V1 proposes dinner plans from compact Mealie recipe metadata, sends Joe an actionable phone notification through `homelab-functions`, hands Joe's accepted plan to Jess for review, and writes only accepted versions to Mealie.
+Dinner planner for Joe's Mealie instance. Plan generation defaults to xAI Grok. Set `LLM_PROVIDER=openai` to keep the OpenAI path. V1 proposes dinner plans from compact Mealie recipe metadata, sends Joe an actionable phone notification through `homelab-functions`, hands Joe's accepted plan to Jess for review, and writes only accepted versions to Mealie.
 
 ## Quickstart
 

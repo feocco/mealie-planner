@@ -18,6 +18,7 @@ Runtime config is environment-based. Secrets belong in `.env.local` for local de
 | `MEALIE_API_TOKEN` | yes | Mealie API token for reading recipes and writing accepted meal plans. |
 | `HA_URL` | no | Home Assistant base URL. Not required to start. `homelab-functions` reads it when a Home Assistant connection opens. |
 | `HA_LONG_LIVED_TOKEN` | no | Home Assistant token. Not required to start. Required by `homelab-functions` when that connection opens. |
+| `HA_ACTION_LISTENER_DISCONNECT_GRACE_SECONDS` | no | Seconds the Home Assistant action listener may stay disconnected before one warning. Defaults to `300`. |
 | `HA_WEATHER_ENTITY_ID` | no | Reviewed weather entity. If omitted, the service tries the first `weather.*` entity. |
 | `HOMELAB_FUNCTIONS_URL` | no | Notification broker URL. If omitted, `homelab-functions` uses `http://127.0.0.1:8091`. |
 | `HOMELAB_FUNCTIONS_TOKEN` | no | Notification broker token. Not required to start. `homelab-functions` requires it when a notification is sent. |

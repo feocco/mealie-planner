@@ -26,6 +26,6 @@ The core planning logic is intentionally isolated under `mealie_planner/selectio
 
 The model request excludes full recipe instructions and full ingredient lists by default. It sends recipe id, slug, title, categories, tags, tools, servings, and a small ingredient-anchor list.
 
-Notification buttons are not handled by `homelab-functions`; the app listens directly to Home Assistant `mobile_app_notification_action` events and routes stage-aware Accept, Regenerate, Dismiss, and typed replies.
+Notification buttons are not handled by `homelab-functions`; the app listens directly to Home Assistant `mobile_app_notification_action` events and routes stage-aware Accept, Regenerate, Dismiss, and typed replies. The listener reconnects on its own after a Home Assistant restart. A brief disconnect is logged at INFO, later retries in that episode at DEBUG, and one WARNING is logged only if Home Assistant stays unreachable past `HA_ACTION_LISTENER_DISCONNECT_GRACE_SECONDS` (default 300).
 
 The approval flow is sequential. Joe receives the first draft. Joe's Accept writes planner-owned dinner entries to Mealie and sends the accepted plan to Jess. Jess can regenerate from typed feedback, and Jess's Accept replaces only the entries tracked for that same planner plan before notifying Joe.
